@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Telegram Mini App</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+
+:root{
+--bg:#f5f7fb;
+--card:#ffffff;
+--primary:#2AABEE;
+--text:#222;
+--muted:#777;
+--border:#e6e6e6;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+height:100vh;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+header{
+padding:18px;
+font-size:22px;
+font-weight:700;
+background:white;
+box-shadow:0 2px 8px rgba(0,0,0,.05);
+z-index:10;
+}
+
+main{
+flex:1;
+overflow:auto;
+padding:18px;
+padding-bottom:90px;
+}
+
+.page{
+display:none;
+animation:fade .25s;
+}
+
+.page.active{
+display:block;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:none;
+}
+}
+
+.card{
+background:var(--card);
+border-radius:18px;
+padding:18px;
+box-shadow:0 5px 15px rgba(0,0,0,.06);
+margin-bottom:18px;
+}
+
+.card h2{
+font-size:20px;
+margin-bottom:12px;
+}
+
+label{
+display:block;
+margin-top:14px;
+margin-bottom:6px;
+font-weight:600;
+}
+
+input,
+textarea{
+width:100%;
+padding:12px;
+border-radius:12px;
+border:1px solid var(--border);
+font-size:15px;
+outline:none;
+resize:none;
+}
+
+textarea{
+min-height:150px;
+}
+
+button{
+margin-top:16px;
+width:100%;
+padding:13px;
+border:none;
+border-radius:12px;
+background:var(--primary);
+color:white;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.chat-box{
+height:360px;
+overflow:auto;
+padding:12px;
+border-radius:14px;
+background:#f1f5f9;
+margin-bottom:12px;
+}
+
+.message{
+margin-bottom:10px;
+max-width:80%;
+padding:10px 14px;
+border-radius:15px;
+font-size:14px;
+line-height:1.4;
+}
+
+.user{
+margin-left:auto;
+background:#2AABEE;
+color:white;
+}
+
+.bot{
+background:white;
+}
+
+.chat-input{
+display:flex;
+gap:10px;
+}
+
+.chat-input input{
+flex:1;
+}
+
+.chat-input button{
+width:100px;
+margin:0;
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+height:72px;
+background:white;
+display:flex;
+border-top:1px solid var(--border);
+}
+
+.nav-btn{
+flex:1;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+font-size:13px;
+color:#777;
+transition:.2s;
+}
+
+.nav-btn.active{
+color:var(--primary);
+font-weight:700;
+}
+
+.icon{
+font-size:22px;
+margin-bottom:3px;
+}
+
+@media(max-width:600px){
+header{
+font-size:20px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header id="title">
+Shift Tracker
+</header>
+
+<main>
+
+<!-- Shift Tracker -->
+
+<section class="page active" id="shift">
+
+<div class="card">
+
+<h2>Shift Tracker</h2>
+
+<label>Tanggal</label>
+<input type="date">
+
+<label>Jam Masuk</label>
+<input type="time">
+
+<label>Jam Pulang</label>
+<input type="time">
+
+<label>Catatan</label>
+<textarea placeholder="Masukkan aktivitas hari ini..."></textarea>
+
+<button>Simpan Jadwal</button>
+
+</div>
+
+</section>
+
+<!-- Global Pro -->
+
+<section class="page" id="global">
+
+<div class="card">
+
+<h2>Global Pro</h2>
+
+<div class="chat-box" id="chatBox">
+
+<div class="message bot">
+Hello! I'm your English Interview Trainer.<br><br>
+Tell me about yourself.
+</div>
+
+</div>
+
+<div class="chat-input">
+
+<input
+id="chatInput"
+placeholder="Type your answer...">
+
+<button onclick="sendChat()">Send</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- Quick Brief -->
+
+<section class="page" id="brief">
+
+<div class="card">
+
+<h2>Quick Brief</h2>
+
+<textarea
+style="min-height:420px"
+placeholder="Tuliskan ringkasan SOP, panduan kerja, atau briefing di sini..."></textarea>
+
+<button>Simpan Brief</button>
+
+</div>
+
+</section>
+
+</main>
+
+<div class="bottom-nav">
+
+<div class="nav-btn active"
+onclick="showPage('shift',this,'Shift Tracker')">
+
+<div class="icon">📅</div>
+
+<div>Shift Tracker</div>
+
+</div>
+
+<div class="nav-btn"
+onclick="showPage('global',this,'Global Pro')">
+
+<div class="icon">💬</div>
+
+<div>Global Pro</div>
+
+</div>
+
+<div class="nav-btn"
+onclick="showPage('brief',this,'Quick Brief')">
+
+<div class="icon">📝</div>
+
+<div>Quick Brief</div>
+
+</div>
+
+</div>
+
+<script>
+
+// Telegram Mini App
+
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+document.body.style.background = tg.themeParams.bg_color || "#f5f7fb";
+
+// Navigation
+
+function showPage(id,btn,title){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll(".nav-btn").forEach(b=>{
+b.classList.remove("active");
+});
+
+btn.classList.add("active");
+
+document.getElementById("title").innerText=title;
+
+}
+
+// Chat Demo
+
+function sendChat(){
+
+let input=document.getElementById("chatInput");
+
+let text=input.value.trim();
+
+if(text==="") return;
+
+let chat=document.getElementById("chatBox");
+
+let user=document.createElement("div");
+
+user.className="message user";
+
+user.innerText=text;
+
+chat.appendChild(user);
+
+input.value="";
+
+setTimeout(()=>{
+
+let bot=document.createElement("div");
+
+bot.className="message bot";
+
+bot.innerHTML=getResponse(text);
+
+chat.appendChild(bot);
+
+chat.scrollTop=chat.scrollHeight;
+
+},600);
+
+chat.scrollTop=chat.scrollHeight;
+
+}
+
+function getResponse(msg){
+
+msg=msg.toLowerCase();
+
+if(msg.includes("hello") || msg.includes("hi")){
+
+return "Hello! Nice to meet you. Could you introduce yourself?";
+
+}
+
+if(msg.includes("experience")){
+
+return "Can you explain one achievement from your previous job?";
+
+}
+
+if(msg.includes("strength")){
+
+return "Great. What do you consider your biggest strength?";
+
+}
+
+if(msg.includes("weakness")){
+
+return "How are you working to improve that weakness?";
+
+}
+
+return "Good answer! Could you elaborate more using complete English sentences?";
+
+}
+
+</script>
+
+</body>
+</html>
